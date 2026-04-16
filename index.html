@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heppen — Specialist in Schoonmaak en Glasbewassing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+/* ─── DESIGN TOKENS ─── */
+:root {
+  --c-black:  #151415;
+  --c-grey:   #3f383c;
+  --c-stone:  #242324;
+  --c-yellow: #f1eade;
+  --c-brown:  #7b5136;
+  --c-stroke: #9faf9b;
+  --c-red:    #ff5113;
+  --c-white:  #ffffff;
+
+  --font-display: 'Cormorant', Georgia, serif;
+  --font-body:    'Outfit', system-ui, sans-serif;
+
+  --ease-smooth:   cubic-bezier(0.5, 0, 0.3, 1);
+  --ease-fast:     cubic-bezier(0.2, 0.75, 0.35, 1);
+  --ease-smooth-a: cubic-bezier(0.6, 0, 0.05, 1);
+
+  --g-margin: clamp(1.25rem, 4vw, 3.5rem);
+  --g-gap:    clamp(0.75rem, 1.5vw, 1.5rem);
+}
+
+/* ─── RESET ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; scroll-behavior: smooth; }
+img, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; }
+
+body {
+  background: var(--c-black);
+  color: var(--c-yellow);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ─── GRAIN OVERLAY ─── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ─── NAVIGATION ─── */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.75rem var(--g-margin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s;
+}
+.nav.is-solid {
+  background: rgba(21, 20, 21, 0.88);
+  backdrop-filter: blur(12px);
+}
+.nav__logo {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+}
+.nav__menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+  padding: 0.35rem 0;
+  transition: opacity 0.2s;
+}
+.nav__menu-btn:hover { opacity: 0.65; }
+.nav__lines { display: flex; flex-direction: column; gap: 5px; width: 18px; }
+.nav__lines span {
+  display: block; width: 100%; height: 1px;
+  background: currentColor;
+  transition: transform 0.35s var(--ease-smooth), opacity 0.25s;
+  transform-origin: center;
+}
+.nav__menu-btn.is-open .nav__lines span:first-child { transform: rotate(45deg) translate(3px, 4px); }
+.nav__menu-btn.is-open .nav__lines span:last-child  { transform: rotate(-45deg) translate(3px, -4px); }
+
+/* ─── MENU OVERLAY ─── */
+.menu-overlay {
+  position: fixed; inset: 0;
+  background: var(--c-black);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7rem var(--g-margin) 3rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.5s var(--ease-smooth), transform 0.5s var(--ease-smooth);
+}
+.menu-overlay.is-open {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+.menu-overlay .menu-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s var(--ease-smooth), transform 0.5s var(--ease-smooth);
+}
+.menu-overlay.is-open .menu-item:nth-child(1) { transition-delay: 0.05s; opacity: 1; transform: none; }
+.menu-overlay.is-open .menu-item:nth-child(2) { transition-delay: 0.1s;  opacity: 1; transform: none; }
+.menu-overlay.is-open .menu-item:nth-child(3) { transition-delay: 0.15s; opacity: 1; transform: none; }
+.menu-overlay.is-open .menu-item:nth-child(4) { transition-delay: 0.2s;  opacity: 1; transform: none; }
+.menu-overlay.is-open .menu-item:nth-child(5) { transition-delay: 0.25s; opacity: 1; transform: none; }
+
+.menu-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(241,234,222,0.3);
+  margin-bottom: 2.5rem;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--g-gap);
+  position: relative;
+}
+.menu-item {
+  line-height: 1;
+  padding: 0.12em 0;
+}
+.menu-item a {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  color: var(--c-yellow);
+  display: inline-block;
+  transition: color 0.3s, opacity 0.3s;
+  white-space: nowrap;
+}
+.menu-item a:hover { color: var(--c-brown); }
+.menu-item:nth-child(2) { text-align: right; margin-top: -0.25em; }
+.menu-item:nth-child(4) { text-align: right; }
+.menu-item:nth-child(5) { padding-left: 6%; }
+
+.menu-aside {
+  position: absolute;
+  left: 0; bottom: -3.5rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(241,234,222,0.22);
+  line-height: 2.2;
+}
+.menu-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(241,234,222,0.08);
+}
+.menu-bottom-info {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: rgba(241,234,222,0.3);
+  line-height: 1.9;
+}
+.menu-bottom-info a { color: rgba(241,234,222,0.5); transition: color 0.2s; }
+.menu-bottom-info a:hover { color: var(--c-yellow); }
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  height: 100vh; min-height: 640px;
+  overflow: hidden;
+  background: var(--c-black);
+}
+.hero__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 45% 50% at 65% 35%, rgba(100, 68, 40, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 30% at 18% 52%, rgba(55, 38, 26, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse 90% 55% at 50% 85%, rgba(21,20,21,0.85) 0%, transparent 75%),
+    linear-gradient(175deg, #111010 0%, #1d1a16 30%, #1a1611 60%, #151415 100%);
+}
+.hero__bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  /* subtle architectural midtone suggestion */
+  background:
+    radial-gradient(ellipse 25% 40% at 72% 30%, rgba(140, 100, 65, 0.1) 0%, transparent 65%),
+    radial-gradient(ellipse 35% 25% at 40% 65%, rgba(70, 55, 40, 0.15) 0%, transparent 55%);
+  mix-blend-mode: screen;
+}
+.hero__bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(21,20,21,0.15) 0%, transparent 40%, rgba(21, 20, 21, 0.8) 100%);
+}
+.hero__vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 40%, rgba(21,20,21,0.55) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.hero__content {
+  position: relative; z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--g-margin) clamp(5vh, 9vh, 12vh);
+}
+.hero__eyebrow {
+  font-size: 0.68rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(241,234,222,0.45);
+  margin-bottom: clamp(1.5rem, 3vh, 3rem);
+}
+.hero__hl {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  color: var(--c-yellow);
+  margin-bottom: clamp(2.5rem, 5vh, 4rem);
+}
+.hero__hl .l1 {
+  display: block;
+  font-size: clamp(4.5rem, 13vw, 11.5rem);
+}
+.hero__hl .l2 {
+  display: block;
+  font-size: clamp(4.5rem, 13vw, 11.5rem);
+  padding-left: clamp(2rem, 8vw, 9rem);
+}
+.hero__cta {
+  display: inline-flex; align-items: center; gap: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+  transition: gap 0.35s var(--ease-smooth);
+}
+.hero__cta:hover { gap: 1.4rem; }
+.hero__cta::after { content: '→'; }
+.hero__scroll-hint {
+  position: absolute;
+  right: var(--g-margin); bottom: clamp(4vh, 7vh, 10vh);
+  z-index: 2;
+  writing-mode: vertical-rl;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(241,234,222,0.3);
+}
+
+/* ─── INTRO ─── */
+.intro {
+  background: var(--c-yellow);
+  color: var(--c-black);
+  padding: clamp(5rem, 10vh, 9rem) var(--g-margin);
+}
+.intro__grid { display: grid; gap: 3.5rem; }
+@media (min-width: 720px) {
+  .intro__grid { grid-template-columns: 1.4fr 1fr; align-items: start; }
+}
+.intro__body {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.5vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.intro__aside { padding-top: 0.25rem; }
+.intro__aside-tag {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-brown);
+  display: block;
+  margin-bottom: 1rem;
+}
+.intro__aside-text {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-grey);
+  line-height: 2;
+}
+
+/* ─── CERTIFICATIONS STRIP ─── */
+.cert-strip {
+  background: var(--c-stone);
+  border-top: 1px solid rgba(159,175,155,0.12);
+  border-bottom: 1px solid rgba(159,175,155,0.12);
+  padding: clamp(1.75rem, 4vw, 2.5rem) var(--g-margin);
+}
+.cert-strip__inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  flex-wrap: wrap;
+}
+.cert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  flex: 1;
+  min-width: 180px;
+}
+.cert-item__mark {
+  color: var(--c-brown);
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+.cert-item__title {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+  margin-bottom: 0.25rem;
+}
+.cert-item__sub {
+  font-size: 0.7rem;
+  font-weight: 300;
+  color: rgba(241,234,222,0.45);
+  line-height: 1.5;
+}
+.cert-divider {
+  width: 1px;
+  height: 2.5rem;
+  background: rgba(159,175,155,0.18);
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .cert-divider { display: none; }
+  .cert-item { min-width: 100%; }
+}
+
+/* ─── ORIGIN OBJECTS ─── */
+.origin {
+  background: var(--c-yellow);
+  color: var(--c-black);
+  padding: 0 var(--g-margin) clamp(5rem, 10vh, 9rem);
+  border-top: 1px solid rgba(21,20,21,0.1);
+}
+.origin__top { padding: clamp(3rem,6vh,6rem) 0 clamp(2.5rem,5vh,5rem); position: relative; }
+.origin__tag {
+  font-size: 0.62rem; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--c-brown); display: block; margin-bottom: 2.5rem;
+}
+.origin__hl { font-family: var(--font-display); font-weight: 300; line-height: 0.9; letter-spacing: -0.03em; }
+.origin__hl .w1 { display: block; font-size: clamp(4.5rem, 11vw, 10rem); }
+.origin__hl .w2 {
+  display: block;
+  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-style: italic;
+  padding-left: clamp(3rem, 14vw, 14rem);
+}
+.origin__desc {
+  max-width: 38ch; font-size: 0.82rem;
+  line-height: 1.75; color: var(--c-grey);
+  margin-top: 3rem; margin-left: auto;
+}
+.origin__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--g-gap);
+}
+@media (min-width: 720px) { .origin__grid { grid-template-columns: repeat(3, 1fr); } }
+.origin__card {
+  aspect-ratio: 3/4; overflow: hidden;
+  background: var(--c-stone); position: relative; display: block;
+}
+.origin__card img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: sepia(0.15) brightness(0.75) contrast(1.05);
+  transition: transform 0.9s var(--ease-smooth), filter 0.4s;
+}
+.origin__card:hover img { transform: scale(1.04); filter: sepia(0.1) brightness(0.85); }
+.origin__card-label {
+  position: absolute; bottom: 1rem; left: 1rem;
+  font-size: 0.6rem; font-weight: 400;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(241,234,222,0.7);
+}
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+  position: relative;
+  height: clamp(400px, 65vh, 700px);
+  overflow: hidden; display: flex; align-items: flex-end;
+  background: var(--c-stone);
+}
+.cta-section__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 80% at 55% 40%, rgba(90, 60, 38, 0.22) 0%, transparent 65%),
+    linear-gradient(to bottom, rgba(21,20,21,0.2) 0%, rgba(21,20,21,0.75) 80%, rgba(21,20,21,0.9) 100%),
+    linear-gradient(150deg, #1f1a17 0%, #27201b 40%, #1a1512 70%, #151415 100%);
+}
+.cta-section__content {
+  position: relative; z-index: 1;
+  width: 100%; padding: 0 var(--g-margin) clamp(4vh, 7vh, 8vh);
+}
+.cta-section__tag {
+  font-size: 0.62rem; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(241,234,222,0.4); display: block; margin-bottom: 2rem;
+}
+.cta-section__hl { font-family: var(--font-display); font-weight: 300; line-height: 0.9; letter-spacing: -0.025em; color: var(--c-yellow); }
+.cta-section__hl .l1 { display: block; font-size: clamp(4rem, 10vw, 9rem); }
+.cta-section__hl .l2 {
+  display: block; font-size: clamp(4rem, 10vw, 9rem);
+  font-style: italic; padding-left: clamp(2rem, 7vw, 8rem);
+}
+.cta-section__link {
+  margin-top: 2.5rem;
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  font-size: 0.7rem; font-weight: 400;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--c-yellow);
+  border-bottom: 1px solid rgba(241,234,222,0.28);
+  padding-bottom: 0.3rem;
+  transition: border-color 0.3s, gap 0.35s var(--ease-smooth);
+}
+.cta-section__link:hover { border-color: var(--c-yellow); gap: 1.25rem; }
+
+/* ─── UPDATES ─── */
+.updates {
+  background: var(--c-black);
+  padding: clamp(5rem, 9vh, 8rem) var(--g-margin);
+}
+.updates__head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: clamp(2.5rem, 5vh, 4rem);
+}
+.updates__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 300; font-style: italic;
+  letter-spacing: -0.025em; color: var(--c-yellow);
+}
+.updates__all {
+  font-size: 0.65rem; font-weight: 400;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(241,234,222,0.4); transition: color 0.2s;
+}
+.updates__all:hover { color: var(--c-yellow); }
+.updates__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--g-gap); }
+@media (min-width: 720px) { .updates__grid { grid-template-columns: repeat(3, 1fr); } }
+.update-card { display: block; }
+.update-card__img {
+  aspect-ratio: 5/4; overflow: hidden;
+  background: var(--c-stone); margin-bottom: 1rem;
+}
+.update-card__img img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.72);
+  transition: transform 0.8s var(--ease-smooth), filter 0.35s;
+}
+.update-card:hover .update-card__img img { transform: scale(1.045); filter: brightness(0.85); }
+.update-card__cat {
+  font-size: 0.6rem; font-weight: 400;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: rgba(241,234,222,0.35); margin-bottom: 0.45rem;
+}
+.update-card__name {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 300; font-style: italic;
+  letter-spacing: -0.01em; line-height: 1.2;
+  color: var(--c-yellow);
+}
+
+/* ─── ADMISSION ─── */
+.admission {
+  background: var(--c-yellow); color: var(--c-black);
+  padding: clamp(5rem, 10vh, 9rem) var(--g-margin);
+  position: relative; overflow: hidden;
+}
+.admission__ghost {
+  position: absolute; bottom: -0.1em; left: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 28vw, 26rem);
+  font-weight: 300; font-style: italic;
+  color: rgba(21,20,21,0.055);
+  white-space: nowrap; pointer-events: none;
+  line-height: 1; letter-spacing: -0.04em; user-select: none;
+}
+.admission__inner {
+  display: grid; gap: 4rem; position: relative; z-index: 1;
+}
+@media (min-width: 720px) {
+  .admission__inner { grid-template-columns: 1fr 1.6fr; gap: 6rem; align-items: start; }
+}
+.admission__left h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-weight: 300; font-style: italic;
+  letter-spacing: -0.025em; line-height: 1.1;
+  margin-bottom: 1.75rem;
+}
+.admission__left p {
+  font-size: 0.8rem; font-weight: 300;
+  line-height: 1.85; color: var(--c-grey); max-width: 36ch;
+}
+.form { display: flex; flex-direction: column; gap: 1.75rem; }
+.form__field { display: flex; flex-direction: column; gap: 0.45rem; }
+.form__label {
+  font-size: 0.62rem; font-weight: 400;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--c-brown);
+}
+.form__input, .form__textarea {
+  background: transparent; border: none;
+  border-bottom: 1px solid rgba(21,20,21,0.18);
+  padding: 0.8rem 0;
+  font-family: var(--font-body); font-size: 0.9rem;
+  font-weight: 300; color: var(--c-black);
+  outline: none; resize: none;
+  transition: border-color 0.3s; width: 100%;
+}
+.form__input::placeholder, .form__textarea::placeholder {
+  color: rgba(21,20,21,0.28); font-style: italic;
+}
+.form__input:focus, .form__textarea:focus { border-bottom-color: var(--c-brown); }
+.form__textarea { min-height: 130px; }
+.form__submit {
+  display: inline-flex; align-items: center; gap: 1.1rem;
+  align-self: flex-start;
+  background: var(--c-black); color: var(--c-yellow);
+  padding: 1rem 2.25rem;
+  font-family: var(--font-body); font-size: 0.7rem;
+  font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+  transition: background 0.3s, gap 0.35s var(--ease-smooth);
+}
+.form__submit:hover { background: var(--c-grey); gap: 1.6rem; }
+.form__submit::after { content: '→'; }
+
+/* ─── FOOTER ─── */
+.footer {
+  background: var(--c-stone); color: var(--c-yellow);
+  padding: clamp(3.5rem, 7vh, 6rem) var(--g-margin) clamp(2rem, 4vh, 3rem);
+}
+.footer__top {
+  display: grid; gap: 3rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(241,234,222,0.08);
+  margin-bottom: 2rem;
+}
+@media (min-width: 720px) { .footer__top { grid-template-columns: 1.8fr 1fr 1fr 1fr; } }
+.footer__brand {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 300; font-style: italic;
+  letter-spacing: -0.01em; margin-bottom: 0.75rem;
+}
+.footer__tagline {
+  font-size: 0.75rem; font-weight: 300;
+  line-height: 1.7; color: rgba(241,234,222,0.45); max-width: 32ch;
+}
+.footer__col-head {
+  font-size: 0.6rem; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(241,234,222,0.3); margin-bottom: 1.25rem;
+}
+.footer__col-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.footer__col-links a {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 300; font-style: italic;
+  color: var(--c-yellow); transition: color 0.25s;
+}
+.footer__col-links a:hover { color: var(--c-stroke); }
+.footer__bottom {
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.footer__copy, .footer__credit {
+  font-size: 0.62rem; font-weight: 300;
+  letter-spacing: 0.05em; color: rgba(241,234,222,0.28);
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity 0.85s var(--ease-smooth), transform 0.85s var(--ease-smooth);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal[data-delay="1"] { transition-delay: 0.1s; }
+.reveal[data-delay="2"] { transition-delay: 0.2s; }
+.reveal[data-delay="3"] { transition-delay: 0.3s; }
+.reveal[data-delay="4"] { transition-delay: 0.4s; }
+
+/* ─── SPLINE 3D SECTION ─── */
+.spline-section {
+  background: #030303;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(241,234,222,0.06);
+}
+.spline-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(420px, 56vh, 560px);
+  overflow: hidden;
+}
+@media (min-width: 720px) {
+  .spline-card { flex-direction: row; }
+}
+/* Spotlight radial layer */
+.spline-spotlight {
+  position: absolute;
+  border-radius: 50%;
+  width: 380px; height: 380px;
+  background: radial-gradient(circle at center,
+    rgba(255,255,255,0.13) 0%,
+    rgba(255,255,255,0.05) 35%,
+    transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s;
+  z-index: 2;
+}
+.spline-card:hover .spline-spotlight { opacity: 1; }
+
+/* Left pane */
+.spline-text {
+  flex: 1;
+  padding: clamp(2rem, 5vw, 4rem);
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.spline-tag {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-brown);
+  margin-bottom: 1.5rem;
+  display: block;
+}
+.spline-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--c-yellow);
+  margin-bottom: 1.25rem;
+}
+.spline-heading strong {
+  font-weight: 300;
+  background: linear-gradient(to bottom, #f1eade 0%, rgba(241,234,222,0.45) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.spline-body {
+  font-size: 0.82rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(241,234,222,0.5);
+  max-width: 36ch;
+  margin-bottom: 2rem;
+}
+.spline-cta {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  font-size: 0.7rem; font-weight: 400;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--c-yellow);
+  border-bottom: 1px solid rgba(241,234,222,0.25);
+  padding-bottom: 0.25rem;
+  transition: border-color 0.3s, gap 0.35s var(--ease-smooth);
+  width: fit-content;
+}
+.spline-cta:hover { border-color: var(--c-yellow); gap: 1.2rem; }
+
+/* Right pane — 3D viewer */
+.spline-viewer-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 300px;
+}
+.spline-viewer-wrap spline-viewer {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+/* Loader pulse while Spline loads */
+.spline-loader {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1;
+}
+.spline-loader::after {
+  content: '';
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(241,234,222,0.15);
+  border-top-color: rgba(241,234,222,0.6);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* hide loader once viewer is ready */
+.spline-viewer-wrap.loaded .spline-loader { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVIGATION ─── -->
+<nav class="nav" id="nav">
+  <a class="nav__logo" href="/">Heppen V.O.F.</a>
+  <button class="nav__menu-btn" id="menuBtn" aria-label="Toggle menu">
+    <div class="nav__lines"><span></span><span></span></div>
+    Menu
+  </button>
+</nav>
+
+<!-- ─── MENU OVERLAY ─── -->
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+  <div>
+    <p class="menu-label">Navigeer</p>
+    <nav class="menu-grid" aria-label="Main navigation">
+      <div class="menu-item"><a href="#origin">Glasbewassing</a></div>
+      <div class="menu-item"><a href="#origin">Buitenreiniging</a></div>
+      <div class="menu-item"><a href="#about">Over Heppen</a></div>
+      <div class="menu-item"><a href="#admission">Contact</a></div>
+      <div class="menu-item"><a href="#origin">Schoonmaak</a></div>
+    </nav>
+    <div class="menu-aside">Werkzaam<br>in heel<br>Nederland</div>
+  </div>
+  <div class="menu-bottom">
+    <div class="menu-bottom-info">
+      Heppen V.O.F.<br>
+      Bartokstraat 14, 7204 PP Zutphen<br>
+      <a href="tel:0651323471">06 – 51 32 34 71</a>
+    </div>
+    <div class="menu-bottom-info" style="text-align:right;">
+      © 2026<br>Alle rechten voorbehouden
+    </div>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__vignette"></div>
+  <canvas id="canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+  <div class="hero__content">
+    <span class="hero__eyebrow">Specialist in schoonmaak en glasbewassing — Zutphen &amp; heel Nederland</span>
+    <h1 class="hero__hl">
+      <span class="l1">Schoonmaken</span>
+      <span class="l2">is een vak</span>
+    </h1>
+    <a class="hero__cta" href="#origin">Ontdek onze diensten</a>
+  </div>
+  <span class="hero__scroll-hint">Scroll</span>
+</section>
+
+<!-- ─── INTRO ─── -->
+<section class="intro">
+  <div class="intro__grid">
+    <p class="intro__body reveal">
+      Heppen is uw specialist in schoonmaak en glasbewassing. Van particulier tot bedrijf — wij leveren vakwerk met oog voor detail. VCA VOL én PSO gecertificeerd, 24 uur per dag beschikbaar, actief door heel Nederland.
+    </p>
+    <div class="intro__aside reveal" data-delay="2">
+      <span class="intro__aside-tag">Onze kwaliteiten</span>
+      <p class="intro__aside-text">
+        VCA VOL<br>
+        PSO gecertificeerd<br>
+        24 uur bereikbaar
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CERTIFICATIONS STRIP ─── -->
+<section class="cert-strip reveal">
+  <div class="cert-strip__inner">
+    <div class="cert-item">
+      <span class="cert-item__mark">✦</span>
+      <div>
+        <p class="cert-item__title">VCA VOL</p>
+        <p class="cert-item__sub">Veiligheid, gezondheid &amp; milieu</p>
+      </div>
+    </div>
+    <div class="cert-divider"></div>
+    <div class="cert-item">
+      <span class="cert-item__mark">✦</span>
+      <div>
+        <p class="cert-item__title">PSO Gecertificeerd</p>
+        <p class="cert-item__sub">Prestatieladder Sociaal Ondernemen — uitgereikt door de wethouder van Zutphen</p>
+      </div>
+    </div>
+    <div class="cert-divider"></div>
+    <div class="cert-item">
+      <span class="cert-item__mark">✦</span>
+      <div>
+        <p class="cert-item__title">24 uur bereikbaar</p>
+        <p class="cert-item__sub">Voor particulier &amp; bedrijf, heel Nederland</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ORIGIN OBJECTS ─── -->
+<section class="origin" id="origin">
+  <div class="origin__top">
+    <span class="origin__tag reveal">Onze Specialiteiten</span>
+    <h2 class="origin__hl">
+      <span class="w1 reveal">Onze</span>
+      <span class="w2 reveal" data-delay="1">Diensten</span>
+    </h2>
+    <p class="origin__desc reveal" data-delay="2">
+      Van kristalhelder glas tot een smetteloze gevel — wij verzorgen elk reinigingsklus met vakmanschap, de juiste apparatuur en oog voor detail.
+    </p>
+  </div>
+  <div class="origin__grid">
+    <a class="origin__card reveal" href="#admission" data-delay="1">
+      <img src="https://placehold.co/400x533/242324/f1eade?text=Glas" alt="Glasbewassing">
+      <span class="origin__card-label">Glasbewassing</span>
+    </a>
+    <a class="origin__card reveal" href="#admission" data-delay="2">
+      <img src="https://placehold.co/400x533/1c1917/f1eade?text=Buiten" alt="Buitenreiniging">
+      <span class="origin__card-label">Buitenreiniging</span>
+    </a>
+    <a class="origin__card reveal" href="#admission" data-delay="3">
+      <img src="https://placehold.co/400x533/2a2320/f1eade?text=Schoon" alt="Schoonmaak">
+      <span class="origin__card-label">Schoonmaak</span>
+    </a>
+  </div>
+</section>
+
+
+<!-- ─── SPLINE 3D SECTION ─── -->
+<section class="spline-section">
+  <div class="spline-card" id="splineCard">
+    <div class="spline-spotlight" id="splineSpotlight"></div>
+
+    <!-- Left: text -->
+    <div class="spline-text">
+      <span class="spline-tag">Precisie Schoonmaak</span>
+      <h2 class="spline-heading">
+        <strong>Altijd Spiegel­schoon</strong>
+      </h2>
+      <p class="spline-body">
+        Wij reinigen ramen, gevels en interieurs met oog voor detail.
+        Vakkundig, betrouwbaar en elke keer opnieuw vlekkeloos resultaat.
+      </p>
+      <a class="spline-cta" href="#admission">Offerte aanvragen</a>
+    </div>
+
+    <!-- Right: Three.js cleaning robot -->
+    <div class="spline-viewer-wrap" id="splineWrap">
+      <canvas id="robotCanvas" style="width:100%;height:100%;display:block;"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ─── UPDATES ─── -->
+<section class="updates">
+  <div class="updates__head">
+    <h2 class="updates__title">Diensten</h2>
+    <a class="updates__all" href="#admission">Offerte aanvragen →</a>
+  </div>
+  <div class="updates__grid">
+    <a class="update-card reveal" href="#admission" data-delay="1">
+      <div class="update-card__img" style="background: linear-gradient(140deg, #6b4f38 0%, #4a3526 50%, #2c1e14 100%); position:relative; overflow:hidden;">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 40%, rgba(160,110,70,0.15) 0%, transparent 70%);"></div>
+      </div>
+      <p class="update-card__cat">Glasbewassing — VCA VOL gecertificeerd</p>
+      <h3 class="update-card__name">Helder glas voor een heldere prijs</h3>
+    </a>
+    <a class="update-card reveal" href="#admission" data-delay="2">
+      <div class="update-card__img" style="background: linear-gradient(160deg, #3d5038 0%, #2b3828 50%, #1a2218 100%); position:relative; overflow:hidden;">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 40% 55%, rgba(100,130,80,0.12) 0%, transparent 65%);"></div>
+      </div>
+      <p class="update-card__cat">Buitenreiniging — Gevel &amp; dak</p>
+      <h3 class="update-card__name">Hoog werk vertrouw je toe aan de vakman</h3>
+    </a>
+    <a class="update-card reveal" href="#admission" data-delay="3">
+      <div class="update-card__img" style="background: linear-gradient(150deg, #5a4030 0%, #3e2c20 50%, #221810 100%); position:relative; overflow:hidden;">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 65% 65% at 55% 45%, rgba(150,100,60,0.13) 0%, transparent 65%);"></div>
+      </div>
+      <p class="update-card__cat">Schoonmaak — 24 uur per dag</p>
+      <h3 class="update-card__name">Schoonmakers met een frisse blik</h3>
+    </a>
+  </div>
+</section>
+
+<!-- ─── ADMISSION ─── -->
+<section class="admission" id="admission">
+  <div class="admission__ghost">Contact</div>
+  <div class="admission__inner">
+    <div class="admission__left reveal">
+      <h2>Vraag een<br>offerte aan</h2>
+      <p>Neem contact op voor een vrijblijvende offerte. Wij zijn 24 uur per dag bereikbaar en actief door heel Nederland. Bel ons op <a href="tel:0651323471" style="color:var(--c-brown);">06 – 51 32 34 71</a> of stuur een bericht.</p>
+    </div>
+    <form class="form reveal" data-delay="2" onsubmit="return false;">
+      <div class="form__field">
+        <label class="form__label" for="f-name">Naam</label>
+        <input class="form__input" id="f-name" type="text" placeholder="Uw naam" autocomplete="name">
+      </div>
+      <div class="form__field">
+        <label class="form__label" for="f-email">E-mailadres</label>
+        <input class="form__input" id="f-email" type="email" placeholder="uw@email.nl" autocomplete="email">
+      </div>
+      <div class="form__field">
+        <label class="form__label" for="f-context">Uw vraag of opdracht</label>
+        <textarea class="form__textarea" id="f-context" placeholder="Vertel ons over uw schoonmaakwensen, locatie en gewenste dienst…"></textarea>
+      </div>
+      <button class="form__submit" type="submit">Offerte aanvragen</button>
+    </form>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <div class="footer__top">
+    <div>
+      <p class="footer__brand">Heppen V.O.F.</p>
+      <p class="footer__tagline">Uw specialist in schoonmaak en glasbewassing. VCA VOL gecertificeerd. 24 uur bereikbaar. Werkzaam in heel Nederland.</p>
+    </div>
+    <div>
+      <p class="footer__col-head">Diensten</p>
+      <ul class="footer__col-links">
+        <li><a href="#origin">Glasbewassing</a></li>
+        <li><a href="#origin">Buitenreiniging</a></li>
+        <li><a href="#origin">Schoonmaak</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer__col-head">Bedrijf</p>
+      <ul class="footer__col-links">
+        <li><a href="#about">Over Heppen</a></li>
+        <li><a href="#admission">Contact</a></li>
+        <li><a href="#admission">Offerte</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer__col-head">Contact</p>
+      <ul class="footer__col-links">
+        <li><a href="tel:0651323471">06 – 51 32 34 71</a></li>
+        <li><a href="mailto:info@littlemies.nl">info@littlemies.nl</a></li>
+        <li style="opacity:0.5;font-size:0.7rem;">Bartokstraat 14<br>7204 PP Zutphen</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span class="footer__copy">© 2026 Heppen V.O.F.</span>
+    <span class="footer__credit">Bartokstraat 14, 7204 PP Zutphen</span>
+  </div>
+</footer>
+
+<script>
+// ── MENU ──
+const nav     = document.getElementById('nav');
+const menuBtn = document.getElementById('menuBtn');
+const overlay = document.getElementById('menuOverlay');
+
+function openMenu()  {
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden', 'false');
+  menuBtn.classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMenu() {
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden', 'true');
+  menuBtn.classList.remove('is-open');
+  document.body.style.overflow = '';
+}
+menuBtn.addEventListener('click', () => overlay.classList.contains('is-open') ? closeMenu() : openMenu());
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+// Close when clicking a menu link
+overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('is-solid', window.scrollY > 60);
+}, { passive: true });
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => io.observe(el));
+
+// ── SPOTLIGHT (from components/ui/spotlight.tsx) ──
+(function () {
+  const card      = document.getElementById('splineCard');
+  const spotlight = document.getElementById('splineSpotlight');
+  const wrap      = document.getElementById('splineWrap');
+  if (!card || !spotlight) return;
+
+  card.addEventListener('mousemove', function (e) {
+    const rect = card.getBoundingClientRect();
+    spotlight.style.left = (e.clientX - rect.left) + 'px';
+    spotlight.style.top  = (e.clientY - rect.top)  + 'px';
+  });
+
+})();
+
+// ── CANVAS ANIMATION (from components/ui/canvas.tsx) ──
+(function () {
+  var ctx, f, _e = 0, pos = {x: 0, y: 0}, lines = [],
+  E = { friction: 0.5, trails: 80, size: 50, dampening: 0.025, tension: 0.99 };
+
+  function Oscillator(opts) {
+    this.phase     = opts.phase     || 0;
+    this.offset    = opts.offset    || 0;
+    this.frequency = opts.frequency || 0.001;
+    this.amplitude = opts.amplitude || 1;
+  }
+  Oscillator.prototype.update = function () {
+    this.phase += this.frequency;
+    _e = this.offset + Math.sin(this.phase) * this.amplitude;
+    return _e;
+  };
+
+  function Node() { this.x = this.y = this.vx = this.vy = 0; }
+
+  function Line(opts) {
+    this.spring  = opts.spring + 0.1 * Math.random() - 0.05;
+    this.friction = E.friction + 0.01 * Math.random() - 0.005;
+    this.nodes = [];
+    for (var i = 0; i < E.size; i++) {
+      var nd = new Node(); nd.x = pos.x; nd.y = pos.y; this.nodes.push(nd);
+    }
+  }
+  Line.prototype.update = function () {
+    var s = this.spring, t = this.nodes[0], n, i, a = this.nodes.length;
+    t.vx += (pos.x - t.x) * s; t.vy += (pos.y - t.y) * s;
+    for (i = 0; i < a; i++) {
+      t = this.nodes[i];
+      if (i > 0) {
+        n = this.nodes[i - 1];
+        t.vx += (n.x - t.x) * s; t.vy += (n.y - t.y) * s;
+        t.vx += n.vx * E.dampening; t.vy += n.vy * E.dampening;
+      }
+      t.vx *= this.friction; t.vy *= this.friction;
+      t.x += t.vx; t.y += t.vy; s *= E.tension;
+    }
+  };
+  Line.prototype.draw = function () {
+    var a, b, x = this.nodes[0].x, y = this.nodes[0].y, i;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (i = 1; i < this.nodes.length - 2; i++) {
+      a = this.nodes[i]; b = this.nodes[i + 1];
+      x = 0.5 * (a.x + b.x); y = 0.5 * (a.y + b.y);
+      ctx.quadraticCurveTo(a.x, a.y, x, y);
+    }
+    a = this.nodes[i]; b = this.nodes[i + 1];
+    ctx.quadraticCurveTo(a.x, a.y, b.x, b.y);
+    ctx.stroke(); ctx.closePath();
+  };
+
+  function render() {
+    if (!ctx.running) return;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'hsla(' + Math.round(f.update()) + ',100%,50%,0.025)';
+    ctx.lineWidth = 10;
+    for (var i = 0; i < E.trails; i++) { lines[i].update(); lines[i].draw(); }
+    ctx.frame++;
+    window.requestAnimationFrame(render);
+  }
+
+  function initLines() {
+    lines = [];
+    for (var i = 0; i < E.trails; i++)
+      lines.push(new Line({ spring: 0.45 + (i / E.trails) * 0.025 }));
+  }
+
+  function onMove(e) {
+    if (e.touches) { pos.x = e.touches[0].pageX; pos.y = e.touches[0].pageY; }
+    else           { pos.x = e.clientX;           pos.y = e.clientY; }
+    e.preventDefault();
+  }
+
+  function onFirstInteraction(e) {
+    document.removeEventListener('mousemove', onFirstInteraction);
+    document.removeEventListener('touchstart', onFirstInteraction);
+    document.addEventListener('mousemove', onMove, { passive: false });
+    document.addEventListener('touchmove',  onMove, { passive: false });
+    document.addEventListener('touchstart', function(ev) {
+      if (ev.touches.length === 1) { pos.x = ev.touches[0].pageX; pos.y = ev.touches[0].pageY; }
+    });
+    onMove(e); initLines(); render();
+  }
+
+  function resizeCanvas() {
+    ctx.canvas.width  = ctx.canvas.offsetWidth;
+    ctx.canvas.height = ctx.canvas.offsetHeight;
+  }
+
+  function initCanvas() {
+    var el = document.getElementById('canvas');
+    if (!el) return;
+    ctx = el.getContext('2d');
+    ctx.running = true; ctx.frame = 1;
+    f = new Oscillator({
+      phase: Math.random() * 2 * Math.PI,
+      amplitude: 85, frequency: 0.0015, offset: 285
+    });
+    document.addEventListener('mousemove', onFirstInteraction);
+    document.addEventListener('touchstart', onFirstInteraction);
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('focus', function () { if (!ctx.running) { ctx.running = true; render(); } });
+    window.addEventListener('blur',  function () { ctx.running = true; });
+    resizeCanvas();
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', initCanvas);
+  else
+    initCanvas();
+})();
+</script>
+
+<!-- ── THREE.JS CLEANING ROBOT ── -->
+<script type="module">
+import * as THREE from 'three';
+
+const canvas  = document.getElementById('robotCanvas');
+const wrap    = document.getElementById('splineWrap');
+if (!canvas || !wrap) throw new Error('robotCanvas not found');
+
+// ── RENDERER ──
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.55;
+
+// ── SCENE ──
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x030303, 0.28);
+
+// ── CAMERA ──
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+camera.position.set(0, 0.4, 5.2);
+
+// ── MATERIALS ──
+const M = {
+  body:   new THREE.MeshStandardMaterial({ color: 0x5c504a, metalness: 0.82, roughness: 0.3  }),
+  joint:  new THREE.MeshStandardMaterial({ color: 0x7a6e68, metalness: 0.65, roughness: 0.38 }),
+  accent: new THREE.MeshStandardMaterial({ color: 0xa06840, metalness: 0.5,  roughness: 0.4  }),
+  visor:  new THREE.MeshStandardMaterial({ color: 0x9faf9b, emissive: 0x2a4a3a, emissiveIntensity: 0.6,
+                                           metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.82 }),
+  eye:    new THREE.MeshStandardMaterial({ color: 0xf1eade, emissive: 0xf1c060, emissiveIntensity: 0.9 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x1a1512, metalness: 0.05, roughness: 0.9 }),
+  glass:  new THREE.MeshPhysicalMaterial({ color: 0xc8ddd0, transparent: true, opacity: 0.07,
+                                           roughness: 0, metalness: 0, transmission: 0.95 }),
+  streak: new THREE.MeshStandardMaterial({ color: 0x9faf9b, transparent: true, opacity: 0.18,
+                                           roughness: 0.1, metalness: 0 }),
+};
+
+// ── HELPERS ──
+function box(w,h,d,mat,px=0,py=0,pz=0,rx=0,ry=0,rz=0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(px,py,pz); m.rotation.set(rx,ry,rz);
+  m.castShadow = m.receiveShadow = true; return m;
+}
+function cyl(rt,rb,h,seg,mat,px=0,py=0,pz=0,rx=0,ry=0,rz=0) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat);
+  m.position.set(px,py,pz); m.rotation.set(rx,ry,rz);
+  m.castShadow = true; return m;
+}
+function sph(r,seg,mat,px=0,py=0,pz=0) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r,seg,seg), mat);
+  m.position.set(px,py,pz); m.castShadow = true; return m;
+}
+
+// ── ROBOT ──
+const robot = new THREE.Group();
+scene.add(robot);
+
+// Torso
+const torso = box(0.78,1.02,0.46, M.body);
+robot.add(torso);
+robot.add(box(0.52,0.055,0.47, M.accent, 0,0.16,0));   // chest stripe
+robot.add(box(0.36,0.055,0.47, M.accent, 0,-0.16,0));  // lower stripe
+
+// Neck
+robot.add(cyl(0.1,0.13,0.2,8, M.joint, 0,0.61,0));
+
+// Shoulders
+robot.add(sph(0.18,10, M.joint, -0.56,0.4,0));
+robot.add(sph(0.18,10, M.joint,  0.56,0.4,0));
+
+// Head
+const head = new THREE.Group();
+head.position.set(0,0.94,0);
+robot.add(head);
+head.add(box(0.58,0.5,0.48, M.body));
+head.add(box(0.4,0.19,0.051, M.visor, 0,0.04,0.24));   // visor
+// Eye LEDs
+const eyeL = sph(0.048,8, M.eye,-0.11,0.04,0.25);
+const eyeR = sph(0.048,8, M.eye, 0.11,0.04,0.25);
+head.add(eyeL,eyeR);
+// Ear studs
+head.add(box(0.04,0.12,0.04, M.accent,-0.3,0.08,0));
+head.add(box(0.04,0.12,0.04, M.accent, 0.3,0.08,0));
+
+// Hips
+robot.add(box(0.7,0.24,0.44, M.body, 0,-0.65,0));
+
+// Legs
+robot.add(box(0.26,0.72,0.34, M.body,-0.23,-1.14,0));
+robot.add(box(0.26,0.72,0.34, M.body, 0.23,-1.14,0));
+// Knee joints
+robot.add(sph(0.14,8, M.joint,-0.23,-0.82,0));
+robot.add(sph(0.14,8, M.joint, 0.23,-0.82,0));
+// Feet
+robot.add(box(0.29,0.15,0.44, M.body,-0.23,-1.57,0.06));
+robot.add(box(0.29,0.15,0.44, M.body, 0.23,-1.57,0.06));
+
+// ── LEFT ARM (idle, slight bend) ──
+const leftArm = new THREE.Group();
+leftArm.position.set(-0.56,0.4,0);
+robot.add(leftArm);
+leftArm.add(cyl(0.08,0.07,0.5,8, M.body, 0,-0.3,0));
+const leftElbow = new THREE.Group();
+leftElbow.position.set(0,-0.58,0);
+leftArm.add(leftElbow);
+leftElbow.add(sph(0.1,8, M.joint));
+leftElbow.add(cyl(0.065,0.07,0.44,8, M.body, 0,-0.26,0));
+// Left hand open palm
+leftElbow.add(box(0.18,0.06,0.22, M.joint, 0,-0.55,0));
+
+// ── RIGHT ARM (holds raamwisser) ──
+const rightArm = new THREE.Group();
+rightArm.position.set(0.56,0.4,0);
+robot.add(rightArm);
+rightArm.add(cyl(0.08,0.07,0.5,8, M.body, 0,-0.3,0));
+
+const rightElbow = new THREE.Group();
+rightElbow.position.set(0,-0.58,0);
+rightArm.add(rightElbow);
+rightElbow.add(sph(0.1,8, M.joint));
+rightElbow.add(cyl(0.065,0.07,0.44,8, M.body, 0,-0.24,0));
+
+// Wrist
+const wrist = new THREE.Group();
+wrist.position.set(0,-0.52,0);
+rightElbow.add(wrist);
+wrist.add(sph(0.09,8, M.joint));
+
+// ── RAAMWISSER (squeegee) ──
+const squeegee = new THREE.Group();
+wrist.add(squeegee);
+
+// Grip / palm
+squeegee.add(box(0.16,0.2,0.14, M.joint, 0,-0.12,0));
+
+// Handle rod (angled outward)
+const rod = cyl(0.028,0.028,0.72,8, M.accent, 0,0,0);
+rod.rotation.x = -Math.PI * 0.5;
+rod.position.set(0,-0.07,0.36);
+squeegee.add(rod);
+
+// T-bar connector
+squeegee.add(box(0.024,0.024,0.1, M.accent, 0,-0.07,0.73));
+
+// T-bar horizontal (the wide part)
+const tbar = box(0.65,0.04,0.032, M.body, 0,-0.07,0.74);
+squeegee.add(tbar);
+
+// Rubber blade
+squeegee.add(box(0.63,0.085,0.018, M.rubber, 0,-0.115,0.74));
+
+// Water droplets on blade
+[-0.24,-0.1,0.08,0.22].forEach(x => {
+  squeegee.add(sph(0.014,6, M.streak, x,-0.16,0.74));
+});
+
+// ── GLASS WINDOW PANEL (what the robot cleans) ──
+const glassPanel = new THREE.Mesh(new THREE.PlaneGeometry(2.0,2.6), M.glass);
+glassPanel.position.set(0.35,0.15,1.05);
+scene.add(glassPanel);
+
+// Window frame
+const frameM = new THREE.MeshStandardMaterial({ color: 0x4a4240, metalness: 0.7, roughness: 0.4 });
+[[0,1.32,0, 2.06,0.04,0.06],[0,-1.32,0, 2.06,0.04,0.06],
+ [-1.04,0,0, 0.04,2.64,0.06],[1.04,0,0, 0.04,2.64,0.06]].forEach(([x,y,z,w,h,d])=>{
+  const f = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), frameM);
+  f.position.set(0.35+x, 0.15+y, 1.05+z);
+  scene.add(f);
+});
+
+// Clean streak (trail left by squeegee)
+const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.62,2.4), M.streak);
+streak.position.set(0.35, 0.15, 1.04);
+scene.add(streak);
+
+// ── WATER PARTICLES ──
+const DROPS = 60;
+const dropPos = new Float32Array(DROPS * 3);
+const dropV   = Array.from({length:DROPS}, () => ({
+  vy: -(0.004 + Math.random() * 0.004),
+  active: Math.random() > 0.3,
+}));
+for (let i=0;i<DROPS;i++) {
+  dropPos[i*3]   = (Math.random()-0.5)*1.5 + 0.35;
+  dropPos[i*3+1] = (Math.random()-0.5)*2.2 + 0.15;
+  dropPos[i*3+2] = 1.02 + Math.random()*0.04;
+}
+const dropGeo = new THREE.BufferGeometry();
+dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
+const drops = new THREE.Points(dropGeo, new THREE.PointsMaterial({
+  color: 0xb8ccc0, size: 0.03, transparent: true, opacity: 0.5, sizeAttenuation: true
+}));
+scene.add(drops);
+
+// ── LIGHTING ──
+scene.add(new THREE.AmbientLight(0xc8b8a8, 2.2));
+
+const keyLight = new THREE.DirectionalLight(0xfff4e8, 3.5);
+keyLight.position.set(-3,4,4); keyLight.castShadow = true;
+keyLight.shadow.mapSize.setScalar(1024);
+scene.add(keyLight);
+
+// Front fill — faces the camera so the robot's front is clearly lit
+const frontLight = new THREE.DirectionalLight(0xf0e8d8, 2.4);
+frontLight.position.set(0, 1, 6);
+scene.add(frontLight);
+
+const fillLight = new THREE.PointLight(0xc08050, 3.5, 10);
+fillLight.position.set(2.5,1.5,3); scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0x7a9a88, 1.2);
+rimLight.position.set(0,-2,-4); scene.add(rimLight);
+
+const eyeGlow = new THREE.PointLight(0xf1c060, 0.7, 1.5);
+eyeGlow.position.set(0, 1.0, 0.8); scene.add(eyeGlow);
+
+// ── RESIZE ──
+function resize() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── MOUSE ──
+const mouse = {x:0, y:0};
+document.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / window.innerWidth)  * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+// ── ANIMATE ──
+const clock = new THREE.Clock();
+let  phase  = 0;
+
+function tick() {
+  requestAnimationFrame(tick);
+  const t = clock.getElapsedTime();
+  phase = t;
+
+  // Float
+  robot.position.y = 0.55 + Math.sin(t * 0.85) * 0.04;
+
+  // Head tracks mouse
+  head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, mouse.x * 0.38, 0.055);
+  head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, -mouse.y * 0.2,  0.055);
+
+  // Eye & glow pulse
+  M.eye.emissiveIntensity = 0.7 + Math.sin(t * 2.8) * 0.22;
+  eyeGlow.intensity = 0.55 + Math.sin(t * 2.8) * 0.18;
+
+  // ── Wiping arm motion ──
+  // Upper arm swings forward + vertical wipe
+  rightArm.rotation.x = -0.65 + Math.sin(phase * 1.25) * 0.42;
+  rightArm.rotation.z = -0.12 + Math.cos(phase * 0.6)  * 0.06;
+  // Forearm adjusts to keep squeegee on glass
+  rightElbow.rotation.x = 0.45 + Math.sin(phase * 1.25 + 0.5) * 0.22;
+  // Wrist keeps blade flush
+  wrist.rotation.x = -0.25 + Math.sin(phase * 1.25 + 0.8) * 0.12;
+
+  // Move the streak to follow squeegee x roughly
+  streak.position.x = 0.35 + Math.sin(phase * 1.25) * 0.22;
+  M.streak.opacity = 0.12 + Math.sin(phase * 1.25) * 0.06;
+
+  // Left arm gentle idle bob
+  leftArm.rotation.x = Math.sin(t * 0.7 + 1.2) * 0.07;
+
+  // Camera parallax with mouse
+  camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouse.x * 0.45, 0.04);
+  camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.4 + mouse.y * 0.28, 0.04);
+  camera.lookAt(0, 0.2, 0);
+
+  // Water drops fall
+  const pa = dropGeo.attributes.position;
+  for (let i=0;i<DROPS;i++) {
+    if (!dropV[i].active) continue;
+    pa.array[i*3+1] += dropV[i].vy;
+    if (pa.array[i*3+1] < -1.2) {
+      pa.array[i*3]   = (Math.random()-0.5)*1.3 + 0.35;
+      pa.array[i*3+1] = 1.1 + Math.random()*0.3;
+      pa.array[i*3+2] = 1.02 + Math.random()*0.04;
+      dropV[i].vy = -(0.004 + Math.random()*0.004);
+    }
+  }
+  pa.needsUpdate = true;
+
+  renderer.render(scene, camera);
+}
+tick();
+</script>
+</body>
+</html>
