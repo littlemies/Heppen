@@ -1125,14 +1125,13 @@ revealEls.forEach(el => io.observe(el));
   function onMove(e) {
     if (e.touches) { pos.x = e.touches[0].pageX; pos.y = e.touches[0].pageY; }
     else           { pos.x = e.clientX;           pos.y = e.clientY; }
-    e.preventDefault();
   }
 
   function onFirstInteraction(e) {
     document.removeEventListener('mousemove', onFirstInteraction);
     document.removeEventListener('touchstart', onFirstInteraction);
-    document.addEventListener('mousemove', onMove, { passive: false });
-    document.addEventListener('touchmove',  onMove, { passive: false });
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('touchmove',  onMove, { passive: true });
     document.addEventListener('touchstart', function(ev) {
       if (ev.touches.length === 1) { pos.x = ev.touches[0].pageX; pos.y = ev.touches[0].pageY; }
     });
